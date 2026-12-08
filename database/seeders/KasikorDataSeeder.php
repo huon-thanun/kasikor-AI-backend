@@ -2,17 +2,17 @@
 
 namespace Database\Seeders;
 
-use App\Models\Role;
-use App\Models\User;
-use App\Models\CropCategory;
-use App\Models\Crop;
-use App\Models\DiseaseCategory;
-use App\Models\Disease;
 use App\Models\CareGuide;
 use App\Models\CareGuideStep;
+use App\Models\Crop;
+use App\Models\CropCategory;
+use App\Models\Disease;
+use App\Models\DiseaseCategory;
 use App\Models\Quiz;
-use App\Models\QuizQuestion;
 use App\Models\QuizOption;
+use App\Models\QuizQuestion;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 

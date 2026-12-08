@@ -18,6 +18,9 @@ class ChatMessage extends Model
         return ['token_usage' => 'integer'];
     }
 
+    /**
+     * @return BelongsTo<ChatConversation, $this>
+     */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(ChatConversation::class);

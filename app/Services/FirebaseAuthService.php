@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use Kreait\Firebase\Contract\Auth;
 use InvalidArgumentException;
+use Kreait\Firebase\Contract\Auth;
 
 class FirebaseAuthService
 {

@@ -9,6 +9,9 @@ class DiseaseCategory extends Model
 {
     protected $fillable = ['name', 'description'];
 
+    /**
+     * @return HasMany<Disease, $this>
+     */
     public function diseases(): HasMany
     {
         return $this->hasMany(Disease::class, 'category_id');

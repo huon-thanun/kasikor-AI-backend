@@ -19,11 +19,17 @@ class ScanResult extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ScanHistory, $this>
+     */
     public function scanHistory(): BelongsTo
     {
         return $this->belongsTo(ScanHistory::class);
     }
 
+    /**
+     * @return BelongsTo<Disease, $this>
+     */
     public function disease(): BelongsTo
     {
         return $this->belongsTo(Disease::class);

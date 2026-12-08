@@ -20,11 +20,17 @@ class Quiz extends Model
         ];
     }
 
+    /**
+     * @return HasMany<QuizQuestion, $this>
+     */
     public function questions(): HasMany
     {
         return $this->hasMany(QuizQuestion::class)->orderBy('question_order');
     }
 
+    /**
+     * @return HasMany<QuizAttempt, $this>
+     */
     public function attempts(): HasMany
     {
         return $this->hasMany(QuizAttempt::class);

@@ -17,6 +17,9 @@ class UserDevice extends Model
         return ['last_active_at' => 'datetime'];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

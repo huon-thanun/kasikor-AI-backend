@@ -10,11 +10,17 @@ class ChatConversation extends Model
 {
     protected $fillable = ['user_id', 'title', 'status'];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<ChatMessage, $this>
+     */
     public function messages(): HasMany
     {
         return $this->hasMany(ChatMessage::class);

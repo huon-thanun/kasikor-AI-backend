@@ -23,6 +23,9 @@ class QuizOption extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<QuizQuestion, $this>
+     */
     public function question(): BelongsTo
     {
         return $this->belongsTo(
@@ -31,6 +34,9 @@ class QuizOption extends Model
         );
     }
 
+    /**
+     * @return HasMany<QuizAttemptAnswer, $this>
+     */
     public function attemptAnswers(): HasMany
     {
         return $this->hasMany(

@@ -13,13 +13,19 @@ class CareGuide extends Model
         'treatment_type', 'estimated_duration',
     ];
 
+    /**
+     * @return BelongsTo<Disease, $this>
+     */
     public function disease(): BelongsTo
     {
         return $this->belongsTo(Disease::class);
     }
 
+    /**
+     * @return HasMany<CareGuideStep, $this>
+     */
     public function steps(): HasMany
     {
-        return $this->hasMany(CareGuideStep::class)->orderBy('step_number');
+        return $this->hasMany(CareGuideStep::class);
     }
 }

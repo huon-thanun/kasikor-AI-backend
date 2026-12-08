@@ -19,6 +19,9 @@ class CareGuideStep extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<CareGuide, $this>
+     */
     public function careGuide(): BelongsTo
     {
         return $this->belongsTo(CareGuide::class);

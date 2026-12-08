@@ -37,41 +37,65 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * @return BelongsTo<Role, $this>
+     */
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
     }
 
+    /**
+     * @return HasOne<FarmerProfile, $this>
+     */
     public function farmerProfile(): HasOne
     {
         return $this->hasOne(FarmerProfile::class);
     }
 
+    /**
+     * @return HasMany<ScanHistory, $this>
+     */
     public function scanHistories(): HasMany
     {
         return $this->hasMany(ScanHistory::class);
     }
 
+    /**
+     * @return HasMany<ScanFeedback, $this>
+     */
     public function scanFeedbacks(): HasMany
     {
         return $this->hasMany(ScanFeedback::class);
     }
 
+    /**
+     * @return HasMany<ChatConversation, $this>
+     */
     public function chatConversations(): HasMany
     {
         return $this->hasMany(ChatConversation::class);
     }
 
+    /**
+     * @return HasMany<UserConsent, $this>
+     */
     public function consents(): HasMany
     {
         return $this->hasMany(UserConsent::class);
     }
 
+    /**
+     * @return HasMany<UserDevice, $this>
+     */
     public function devices(): HasMany
     {
         return $this->hasMany(UserDevice::class);
     }
 
+    /**
+     * @return HasMany<QuizAttempt, $this>
+     */
     public function quizAttempts(): HasMany
     {
         return $this->hasMany(QuizAttempt::class);

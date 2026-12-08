@@ -25,11 +25,17 @@ class QuizQuestion extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Quiz, $this>
+     */
     public function quiz(): BelongsTo
     {
         return $this->belongsTo(Quiz::class, 'quiz_id');
     }
 
+    /**
+     * @return HasMany<QuizOption, $this>
+     */
     public function options(): HasMany
     {
         return $this->hasMany(
@@ -38,6 +44,9 @@ class QuizQuestion extends Model
         )->orderBy('option_order');
     }
 
+    /**
+     * @return HasMany<QuizAttemptAnswer, $this>
+     */
     public function attemptAnswers(): HasMany
     {
         return $this->hasMany(

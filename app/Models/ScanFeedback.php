@@ -17,16 +17,25 @@ class ScanFeedback extends Model
         return ['is_correct' => 'boolean'];
     }
 
+    /**
+     * @return BelongsTo<ScanHistory, $this>
+     */
     public function scanHistory(): BelongsTo
     {
         return $this->belongsTo(ScanHistory::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Disease, $this>
+     */
     public function actualDisease(): BelongsTo
     {
         return $this->belongsTo(Disease::class, 'actual_disease_id');

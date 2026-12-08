@@ -20,21 +20,33 @@ class ScanHistory extends Model
         return ['scanned_at' => 'datetime'];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Crop, $this>
+     */
     public function crop(): BelongsTo
     {
         return $this->belongsTo(Crop::class, 'crop_id');
     }
 
+    /**
+     * @return HasMany<ScanResult, $this>
+     */
     public function results(): HasMany
     {
         return $this->hasMany(ScanResult::class)->orderBy('rank');
     }
 
+    /**
+     * @return HasOne<ScanFeedback, $this>
+     */
     public function feedback(): HasOne
     {
         return $this->hasOne(ScanFeedback::class);

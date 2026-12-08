@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class Crop extends Model
 {
@@ -14,11 +15,17 @@ class Crop extends Model
         'description', 'image_path', 'status',
     ];
 
+    /**
+     * @return BelongsTo<CropCategory, $this>
+     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(CropCategory::class, 'category_id');
     }
 
+    /**
+     * @return BelongsToMany<Disease, $this, Pivot, 'pivot'>
+     */
     public function diseases(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -29,6 +36,9 @@ class Crop extends Model
         )->withTimestamps();
     }
 
+    /**
+     * @return HasMany<ScanHistory, $this>
+     */
     public function scanHistories(): HasMany
     {
         return $this->hasMany(ScanHistory::class);
