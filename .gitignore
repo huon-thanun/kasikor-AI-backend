@@ -42,3 +42,7 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# Firebase Service Account
+/storage/app/private/firebase/
+/kasikor_ai_backup.sql
