@@ -45,14 +45,10 @@ return new class extends Migration
             ->update(['role_id' => $farmerRoleId]);
 
         // Make role_id required after assigning existing users.
-        DB::statement(
-            'ALTER TABLE users MODIFY role_id BIGINT UNSIGNED NOT NULL'
-        );
-
-        // Phone-based registration does not require an email.
-        DB::statement(
-            'ALTER TABLE users MODIFY email VARCHAR(255) NULL'
-        );
+        Schema::table('users', function (Blueprint $table) {
+            $table->unsignedBigInteger('role_id')->nullable(false)->change();
+            $table->string('email')->nullable()->change();
+        });
 
         // 3. farmer_profiles
         Schema::create('farmer_profiles', function (Blueprint $table) {
@@ -191,6 +187,8 @@ return new class extends Migration
 
         Schema::table('users', function (Blueprint $table) {
             $table->dropForeign(['role_id']);
+            $table->dropUnique(['phone_number']);
+            $table->dropUnique(['firebase_uid']);
             $table->dropColumn([
                 'role_id',
                 'phone_number',
