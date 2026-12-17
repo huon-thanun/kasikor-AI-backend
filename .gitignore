@@ -45,4 +45,6 @@ yarn-error.log
 
 # Firebase Service Account
 /storage/app/private/firebase/
+/storage/app/firebase/
+*firebase-adminsdk*.json
 /kasikor_ai_backup.sql
