@@ -17,12 +17,14 @@ use Laravel\Sanctum\HasApiTokens;
     'role_id',
     'name',
     'email',
+    'email_verified_at',
     'phone_number',
     'firebase_uid',
     'phone_verified_at',
+    'avatar',
     'password',
 ])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'firebase_uid'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

@@ -11,6 +11,8 @@ return [
 
     'default' => env('FIREBASE_PROJECT', 'app'),
 
+    'fake' => (bool) env('FIREBASE_FAKE', false),
+
     /*
      * ------------------------------------------------------------------------
      * Firebase project configurations
