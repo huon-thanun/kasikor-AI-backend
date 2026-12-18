@@ -11,6 +11,8 @@ return [
 
     'default' => env('FIREBASE_PROJECT', 'app'),
 
+    'fake' => (bool) env('FIREBASE_FAKE', false),
+
     /*
      * ------------------------------------------------------------------------
      * Firebase project configurations
@@ -50,7 +52,28 @@ return [
              *
              */
 
-            'credentials' => env('FIREBASE_CREDENTIALS', env('GOOGLE_APPLICATION_CREDENTIALS')),
+            'project_id' => env('FIREBASE_PROJECT_ID'),
+
+            'credentials' => (static function (): ?string {
+                $credentials = env('FIREBASE_CREDENTIALS', env('GOOGLE_APPLICATION_CREDENTIALS'));
+
+                if (! is_string($credentials) || trim($credentials) === '') {
+                    return null;
+                }
+
+                $trimmed = trim($credentials);
+
+                if (
+                    str_starts_with($trimmed, '{') ||
+                    str_starts_with($trimmed, '/') ||
+                    str_starts_with($trimmed, '\\') ||
+                    preg_match('/^[A-Za-z]:[\\\\\/]/', $trimmed) === 1
+                ) {
+                    return $trimmed;
+                }
+
+                return base_path($trimmed);
+            })(),
 
             /*
              * ------------------------------------------------------------------------

@@ -37,7 +37,7 @@ test('invalid api request returns 422 json validation error', function () {
         ->assertJsonStructure([
             'success',
             'message',
-            'errors' => ['email', 'password'],
+            'errors' => ['phone_number', 'password'],
         ])
         ->assertJson([
             'success' => false,
