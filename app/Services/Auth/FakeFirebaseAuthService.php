@@ -11,11 +11,6 @@ class FakeFirebaseAuthService extends FirebaseAuthService
      */
     protected array $tokens = [];
 
-    public function __construct()
-    {
-        parent::__construct(null);
-    }
-
     /**
      * Register a custom fake token for testing specific claims.
      */

@@ -142,3 +142,23 @@ test('rejects invalid or expired Firebase token with 401', function () {
             'message' => 'Invalid or expired Firebase token.',
         ]);
 });
+
+test('works in fake mode and on password routes even when Firebase credentials file is missing', function () {
+    // Unbind test fake to exercise real FirebaseAuthService lazy resolution
+    app()->offsetUnset(FirebaseAuthService::class);
+    config()->set('firebase.projects.app.credentials', base_path('storage/app/firebase/does-not-exist.json'));
+
+    config()->set('firebase.fake', false);
+    $this->postJson('/api/register', [
+        'name' => 'CI Clean Clone Farmer',
+        'phone_number' => '012345678',
+        'password' => 'Kasikor@123',
+        'password_confirmation' => 'Kasikor@123',
+    ])->assertCreated();
+
+    config()->set('firebase.fake', true);
+    $this->postJson('/api/auth/firebase', [
+        'id_token' => 'fake-phone:+85512345678',
+        'provider' => 'phone',
+    ])->assertOk();
+});

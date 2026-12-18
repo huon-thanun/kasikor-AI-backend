@@ -8,9 +8,25 @@ use Throwable;
 
 class FirebaseAuthService
 {
-    public function __construct(
-        protected ?Auth $auth = null
-    ) {}
+    protected ?Auth $auth = null;
+
+    /**
+     * Explicitly provide a Firebase Auth contract instance (for testing or custom wiring).
+     */
+    public function withAuth(Auth $auth): self
+    {
+        $this->auth = $auth;
+
+        return $this;
+    }
+
+    /**
+     * Lazily resolve the Firebase Auth client so missing credentials files never break non-Firebase or fake flows.
+     */
+    protected function resolveAuth(): Auth
+    {
+        return $this->auth ??= app(Auth::class);
+    }
 
     /**
      * Verify a Firebase ID token (signature, expiry, revocation) and return identity claims.
@@ -30,8 +46,7 @@ class FirebaseAuthService
         }
 
         try {
-            $auth = $this->auth ?? app(Auth::class);
-            $verifiedToken = $auth->verifyIdToken($trimmed, true);
+            $verifiedToken = $this->resolveAuth()->verifyIdToken($trimmed, true);
         } catch (Throwable $e) {
             throw new InvalidFirebaseTokenException('Invalid or expired Firebase token.', 0, $e);
         }
