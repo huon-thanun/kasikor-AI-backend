@@ -7,19 +7,19 @@ Headers for all requests: `Accept: application/json`
 
 ```json
 {
-  "id": 1,
-  "name": "Sokha Farmer",
-  "phone_number": "+85512345678",
-  "email": null,
-  "avatar_url": "http://localhost:8000/storage/avatars/example.jpg",
-  "role": "farmer",
-  "has_password": true,
-  "farmer_profile": {
-    "province": "Battambang",
-    "district": "Sangkae",
-    "farm_size": 2.5,
-    "farm_size_unit": "hectare"
-  }
+    "id": 1,
+    "name": "Sokha Farmer",
+    "phone_number": "+85512345678",
+    "email": null,
+    "avatar_url": "http://localhost:8000/storage/avatars/example.jpg",
+    "role": "farmer",
+    "has_password": true,
+    "farmer_profile": {
+        "province": "Battambang",
+        "district": "Sangkae",
+        "farm_size": 2.5,
+        "farm_size_unit": "hectare"
+    }
 }
 ```
 
@@ -32,40 +32,58 @@ Headers for all requests: `Accept: application/json`
 - **Password rules:** min 8 chars, >= 1 uppercase, >= 1 number, >= 1 special character
 
 **Request JSON:**
+
 ```json
 {
-  "name": "Sokha Farmer",
-  "phone_number": "012345678",
-  "password": "Kasikor@123",
-  "password_confirmation": "Kasikor@123"
+    "name": "Sokha Farmer",
+    "phone_number": "012345678",
+    "password": "Kasikor@123",
+    "password_confirmation": "Kasikor@123"
 }
 ```
 
 **Success (`201 Created`):**
+
 ```json
 {
-  "success": true,
-  "message": "Registration successful.",
-  "data": {
-    "user": { "id": 1, "name": "Sokha Farmer", "phone_number": "+85512345678", "email": null, "avatar_url": null, "role": "farmer", "has_password": true, "farmer_profile": { "province": null, "district": null, "farm_size": null, "farm_size_unit": null } },
-    "token": "1|plainTextSanctumToken",
-    "token_type": "Bearer"
-  }
+    "success": true,
+    "message": "Registration successful.",
+    "data": {
+        "user": {
+            "id": 1,
+            "name": "Sokha Farmer",
+            "phone_number": "+85512345678",
+            "email": null,
+            "avatar_url": null,
+            "role": "farmer",
+            "has_password": true,
+            "farmer_profile": {
+                "province": null,
+                "district": null,
+                "farm_size": null,
+                "farm_size_unit": null
+            }
+        },
+        "token": "1|plainTextSanctumToken",
+        "token_type": "Bearer"
+    }
 }
 ```
 
 **Error (`422 Unprocessable Entity`):**
+
 ```json
 {
-  "success": false,
-  "message": "Validation failed.",
-  "errors": {
-    "phone_number": ["An account with this phone number already exists."]
-  }
+    "success": false,
+    "message": "Validation failed.",
+    "errors": {
+        "phone_number": ["An account with this phone number already exists."]
+    }
 }
 ```
 
 **cURL:**
+
 ```bash
 curl -X POST http://localhost:8000/api/register \
   -H "Accept: application/json" \
@@ -80,35 +98,39 @@ curl -X POST http://localhost:8000/api/register \
 - **Auth required:** No (`throttle:5,1`)
 
 **Request JSON:**
+
 ```json
 {
-  "phone_number": "012345678",
-  "password": "Kasikor@123"
+    "phone_number": "012345678",
+    "password": "Kasikor@123"
 }
 ```
 
 **Success (`200 OK`):**
+
 ```json
 {
-  "success": true,
-  "message": "Login successful.",
-  "data": {
-    "user": { "...": "UserResource" },
-    "token": "2|plainTextSanctumToken",
-    "token_type": "Bearer"
-  }
+    "success": true,
+    "message": "Login successful.",
+    "data": {
+        "user": { "...": "UserResource" },
+        "token": "2|plainTextSanctumToken",
+        "token_type": "Bearer"
+    }
 }
 ```
 
 **Error (`401 Unauthorized`):**
+
 ```json
 {
-  "success": false,
-  "message": "Invalid phone number or password."
+    "success": false,
+    "message": "Invalid phone number or password."
 }
 ```
 
 **cURL:**
+
 ```bash
 curl -X POST http://localhost:8000/api/login \
   -H "Accept: application/json" \
@@ -124,37 +146,42 @@ curl -X POST http://localhost:8000/api/login \
 - **Note:** In local dev with `FIREBASE_FAKE=true`, you may test with `fake-phone:+85512345678` or `fake-google:farmer@example.com`.
 
 **Request JSON:**
+
 ```json
 {
-  "id_token": "<firebase_id_token>",
-  "provider": "phone",
-  "name": "Sokha Farmer"
+    "id_token": "<firebase_id_token>",
+    "provider": "phone",
+    "name": "Sokha Farmer"
 }
 ```
-*(`provider` must be `"phone"` or `"google"`, and `name` is optional when creating a new user.)*
+
+_(`provider` must be `"phone"` or `"google"`, and `name` is optional when creating a new user.)_
 
 **Success (`200 OK`):**
+
 ```json
 {
-  "success": true,
-  "message": "Authenticated successfully.",
-  "data": {
-    "user": { "...": "UserResource" },
-    "token": "3|plainTextSanctumToken",
-    "token_type": "Bearer"
-  }
+    "success": true,
+    "message": "Authenticated successfully.",
+    "data": {
+        "user": { "...": "UserResource" },
+        "token": "3|plainTextSanctumToken",
+        "token_type": "Bearer"
+    }
 }
 ```
 
 **Errors (`401` / `422`):**
+
 ```json
 {
-  "success": false,
-  "message": "Invalid or expired Firebase token."
+    "success": false,
+    "message": "Invalid or expired Firebase token."
 }
 ```
 
 **cURL:**
+
 ```bash
 curl -X POST http://localhost:8000/api/auth/firebase \
   -H "Accept: application/json" \
@@ -170,32 +197,36 @@ curl -X POST http://localhost:8000/api/auth/firebase \
 - **Rule:** Firebase phone `id_token` must have `auth_time` within the last 5 minutes; revokes all existing Sanctum tokens.
 
 **Request JSON:**
+
 ```json
 {
-  "id_token": "<firebase_phone_id_token>",
-  "password": "NewPassword@123",
-  "password_confirmation": "NewPassword@123"
+    "id_token": "<firebase_phone_id_token>",
+    "password": "NewPassword@123",
+    "password_confirmation": "NewPassword@123"
 }
 ```
 
 **Success (`200 OK`):**
+
 ```json
 {
-  "success": true,
-  "message": "Password reset successful.",
-  "data": null
+    "success": true,
+    "message": "Password reset successful.",
+    "data": null
 }
 ```
 
 **Errors (`401` / `404`):**
+
 ```json
 {
-  "success": false,
-  "message": "No account for this phone number."
+    "success": false,
+    "message": "No account for this phone number."
 }
 ```
 
 **cURL:**
+
 ```bash
 curl -X POST http://localhost:8000/api/auth/reset-password \
   -H "Accept: application/json" \
@@ -209,26 +240,29 @@ curl -X POST http://localhost:8000/api/auth/reset-password \
 
 - **Auth required:** Yes (`Bearer <token>`)
 
-**Request JSON:** *(empty body)*
+**Request JSON:** _(empty body)_
 
 **Success (`200 OK`):**
+
 ```json
 {
-  "success": true,
-  "message": "Logout successful.",
-  "data": null
+    "success": true,
+    "message": "Logout successful.",
+    "data": null
 }
 ```
 
 **Error (`401 Unauthorized`):**
+
 ```json
 {
-  "success": false,
-  "message": "Unauthenticated."
+    "success": false,
+    "message": "Unauthenticated."
 }
 ```
 
 **cURL:**
+
 ```bash
 curl -X POST http://localhost:8000/api/logout \
   -H "Accept: application/json" \
@@ -242,23 +276,26 @@ curl -X POST http://localhost:8000/api/logout \
 - **Auth required:** Yes (`Bearer <token>`)
 
 **Success (`200 OK`):**
+
 ```json
 {
-  "success": true,
-  "message": "OK",
-  "data": { "...": "UserResource" }
+    "success": true,
+    "message": "OK",
+    "data": { "...": "UserResource" }
 }
 ```
 
 **Error (`401 Unauthorized`):**
+
 ```json
 {
-  "success": false,
-  "message": "Unauthenticated."
+    "success": false,
+    "message": "Unauthenticated."
 }
 ```
 
 **cURL:**
+
 ```bash
 curl http://localhost:8000/api/profile \
   -H "Accept: application/json" \
@@ -273,37 +310,41 @@ curl http://localhost:8000/api/profile \
 - **Fields (all optional):** `name`, `province`, `district`, `farm_size` (number >= 0), `farm_size_unit` (`hectare` | `acre`), `avatar` (jpg/png file, max 2MB). For `multipart/form-data` from Flutter, you can send `POST /api/profile` with `_method=PUT`.
 
 **Request JSON (without file):**
+
 ```json
 {
-  "name": "Sokha Farmer",
-  "province": "Battambang",
-  "district": "Sangkae",
-  "farm_size": 2.5,
-  "farm_size_unit": "hectare"
+    "name": "Sokha Farmer",
+    "province": "Battambang",
+    "district": "Sangkae",
+    "farm_size": 2.5,
+    "farm_size_unit": "hectare"
 }
 ```
 
 **Success (`200 OK`):**
+
 ```json
 {
-  "success": true,
-  "message": "Profile updated successfully.",
-  "data": { "...": "UserResource" }
+    "success": true,
+    "message": "Profile updated successfully.",
+    "data": { "...": "UserResource" }
 }
 ```
 
 **Error (`422 Unprocessable Entity`):**
+
 ```json
 {
-  "success": false,
-  "message": "Validation failed.",
-  "errors": {
-    "farm_size_unit": ["The selected farm size unit is invalid."]
-  }
+    "success": false,
+    "message": "Validation failed.",
+    "errors": {
+        "farm_size_unit": ["The selected farm size unit is invalid."]
+    }
 }
 ```
 
 **cURL (multipart with avatar):**
+
 ```bash
 curl -X POST http://localhost:8000/api/profile \
   -H "Accept: application/json" \
@@ -324,35 +365,39 @@ curl -X POST http://localhost:8000/api/profile \
 - **Note:** `current_password` is required if `has_password` is `true`; omit `current_password` for Google-only users setting a password for the first time. Revokes all OTHER device tokens and keeps the current token active.
 
 **Request JSON:**
+
 ```json
 {
-  "current_password": "Kasikor@123",
-  "password": "NewPassword@456",
-  "password_confirmation": "NewPassword@456"
+    "current_password": "Kasikor@123",
+    "password": "NewPassword@456",
+    "password_confirmation": "NewPassword@456"
 }
 ```
 
 **Success (`200 OK`):**
+
 ```json
 {
-  "success": true,
-  "message": "Password updated successfully.",
-  "data": null
+    "success": true,
+    "message": "Password updated successfully.",
+    "data": null
 }
 ```
 
 **Error (`422 Unprocessable Entity`):**
+
 ```json
 {
-  "success": false,
-  "message": "Validation failed.",
-  "errors": {
-    "current_password": ["The current password is incorrect."]
-  }
+    "success": false,
+    "message": "Validation failed.",
+    "errors": {
+        "current_password": ["The current password is incorrect."]
+    }
 }
 ```
 
 **cURL:**
+
 ```bash
 curl -X PUT http://localhost:8000/api/profile/password \
   -H "Accept: application/json" \
