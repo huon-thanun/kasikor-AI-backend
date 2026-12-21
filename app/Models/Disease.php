@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 class Disease extends Model
 {
     protected $fillable = [
-        'category_id', 'name', 'scientific_name',
-        'description', 'symptoms', 'causes',
-        'prevention', 'severity', 'image_path', 'status',
+        'category_id', 'label_key', 'name', 'name_km', 'scientific_name',
+        'description', 'symptoms', 'symptoms_km', 'causes',
+        'prevention', 'prevention_km', 'treatment_km', 'severity', 'image_path', 'status',
     ];
 
     /**

@@ -2,9 +2,15 @@
 
 namespace App\Providers;
 
+use App\Contracts\DiseasePredictor;
+use App\Services\AI\FakePredictor;
+use App\Services\AI\HttpPredictor;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,7 +21,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(DiseasePredictor::class, function (): DiseasePredictor {
+            $driver = config('ai.predictor', 'fake');
+
+            if ($driver === 'http') {
+                return new HttpPredictor(
+                    url: is_string(config('ai.predictor_url')) ? config('ai.predictor_url') : null,
+                    timeoutSeconds: (int) config('ai.timeout', 10),
+                );
+            }
+
+            return new FakePredictor;
+        });
     }
 
     /**
@@ -24,6 +41,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        RateLimiter::for('scans', function (Request $request): Limit {
+            return Limit::perMinute(20)->by((string) ($request->user()?->getKey() ?? $request->ip()));
+        });
     }
 
     /**
