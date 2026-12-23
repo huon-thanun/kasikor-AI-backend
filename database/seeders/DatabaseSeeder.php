@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             KasikorDataSeeder::class,
-            DiseaseKnowledgeSeeder::class,
+            DiseaseSeeder::class,
         ]);
     }
 }

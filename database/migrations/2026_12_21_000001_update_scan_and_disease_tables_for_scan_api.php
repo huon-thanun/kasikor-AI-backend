@@ -9,30 +9,60 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('diseases', function (Blueprint $table) {
-            $table->string('label_key', 100)->nullable()->unique()->after('category_id');
-            $table->string('name_km', 200)->nullable()->after('name');
+            $table->unsignedBigInteger('category_id')->nullable()->change();
+            $table->string('label_key', 150)->nullable()->unique()->after('id');
+            $table->string('crop_key', 100)->nullable()->index()->after('label_key');
+            $table->string('crop_name_en', 150)->nullable()->after('crop_key');
+            $table->string('name_en', 200)->nullable()->after('crop_name_en');
+            $table->string('name_km', 200)->nullable()->after('name_en');
+            $table->boolean('is_healthy')->default(false)->after('name_km');
+            $table->text('description_km')->nullable()->after('description');
             $table->text('symptoms_km')->nullable()->after('symptoms');
-            $table->text('prevention_km')->nullable()->after('prevention');
-            $table->text('treatment_km')->nullable()->after('prevention_km');
+            $table->text('care_guide_km')->nullable()->after('prevention');
+            $table->boolean('is_published')->default(false)->after('status');
         });
 
-        Schema::table('scan_histories', function (Blueprint $table) {
-            $table->json('top3')->nullable()->after('image_path');
-            $table->string('best_label', 100)->nullable()->after('top3');
-            $table->decimal('confidence', 5, 4)->nullable()->after('best_label');
-            $table->string('model_version', 100)->nullable()->after('model_name');
+        Schema::create('scans', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
+
+            $table->string('image_path');
+            $table->string('status', 30);
+            $table->string('top_label_key', 150)->nullable();
+            $table->decimal('top_confidence', 5, 4)->nullable();
+            $table->json('predictions');
+            $table->string('model_version', 100);
+            $table->unsignedInteger('latency_ms');
+            $table->boolean('feedback_correct')->nullable();
+            $table->string('feedback_label_key', 150)->nullable();
+            $table->string('feedback_note', 500)->nullable();
+            $table->timestamps();
+
+            $table->index(['user_id', 'created_at']);
         });
     }
 
     public function down(): void
     {
-        Schema::table('scan_histories', function (Blueprint $table) {
-            $table->dropColumn(['top3', 'best_label', 'confidence', 'model_version']);
-        });
+        Schema::dropIfExists('scans');
 
         Schema::table('diseases', function (Blueprint $table) {
             $table->dropUnique(['label_key']);
-            $table->dropColumn(['label_key', 'name_km', 'symptoms_km', 'prevention_km', 'treatment_km']);
+            $table->dropIndex(['crop_key']);
+            $table->dropColumn([
+                'label_key',
+                'crop_key',
+                'crop_name_en',
+                'name_en',
+                'name_km',
+                'is_healthy',
+                'description_km',
+                'symptoms_km',
+                'care_guide_km',
+                'is_published',
+            ]);
         });
     }
 };

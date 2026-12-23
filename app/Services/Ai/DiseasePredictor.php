@@ -1,8 +1,6 @@
 <?php
 
-namespace App\Contracts;
-
-use App\Services\AI\PredictionResult;
+namespace App\Services\Ai;
 
 interface DiseasePredictor
 {

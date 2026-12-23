@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
-use App\Contracts\DiseasePredictor;
-use App\Services\AI\FakePredictor;
-use App\Services\AI\HttpPredictor;
+use App\Services\Ai\DiseasePredictor;
+use App\Services\Ai\FakePredictor;
+use App\Services\Ai\HttpPredictor;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -27,7 +27,8 @@ class AppServiceProvider extends ServiceProvider
             if ($driver === 'http') {
                 return new HttpPredictor(
                     url: is_string(config('ai.predictor_url')) ? config('ai.predictor_url') : null,
-                    timeoutSeconds: (int) config('ai.timeout', 10),
+                    apiKey: is_string(config('ai.predictor_api_key')) ? config('ai.predictor_api_key') : null,
+                    timeoutSeconds: (int) config('ai.timeout', 15),
                 );
             }
 

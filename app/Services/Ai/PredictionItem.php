@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\AI;
+namespace App\Services\Ai;
 
 readonly class PredictionItem
 {
@@ -8,6 +8,15 @@ readonly class PredictionItem
         public string $labelKey,
         public float $confidence,
     ) {}
+
+    public function cropKey(): string
+    {
+        if (! str_contains($this->labelKey, '___')) {
+            return $this->labelKey;
+        }
+
+        return explode('___', $this->labelKey, 2)[0];
+    }
 
     /**
      * @return array{label_key: string, confidence: float}

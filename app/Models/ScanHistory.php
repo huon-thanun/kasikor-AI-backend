@@ -7,25 +7,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-/**
- * @property list<array{label_key: string, confidence: float}>|null $top3
- */
 class ScanHistory extends Model
 {
     protected $fillable = [
-        'user_id', 'crop_id', 'image_path', 'top3',
-        'best_label', 'confidence',
-        'model_provider', 'model_name', 'model_version',
+        'user_id', 'crop_id', 'image_path',
+        'model_provider', 'model_name',
         'status', 'error_message', 'scanned_at',
     ];
 
     protected function casts(): array
     {
-        return [
-            'top3' => 'array',
-            'confidence' => 'float',
-            'scanned_at' => 'datetime',
-        ];
+        return ['scanned_at' => 'datetime'];
     }
 
     /**
