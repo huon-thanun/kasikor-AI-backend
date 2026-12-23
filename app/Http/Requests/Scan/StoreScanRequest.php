@@ -17,9 +17,10 @@ class StoreScanRequest extends FormRequest
      */
     public function rules(): array
     {
+        $maxKb = (int) config('ai.max_upload_kb', 5120);
+
         return [
-            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'crop' => ['nullable', 'string', 'max:100'],
+            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', "max:{$maxKb}"],
         ];
     }
 }

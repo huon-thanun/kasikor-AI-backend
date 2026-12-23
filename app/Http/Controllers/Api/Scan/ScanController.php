@@ -6,26 +6,30 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Scan\ScanFeedbackRequest;
 use App\Http\Requests\Scan\StoreScanRequest;
 use App\Http\Resources\ScanResource;
-use App\Models\ScanHistory;
+use App\Models\Scan;
 use App\Models\User;
-use App\Services\AI\PredictorUnavailableException;
-use App\Services\AI\ScanService;
+use App\Services\Ai\PredictorUnavailableException;
+use App\Services\Ai\ScanDecision;
+use App\Services\Ai\ScanService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ScanController extends ApiController
 {
     use AuthorizesRequests;
+
+    public const SERVICE_UNAVAILABLE_KM = 'ប្រព័ន្ធវិភាគមិនទាន់ដំណើរការ សូមព្យាយាមម្តងទៀត';
 
     public function index(Request $request): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
 
-        $scans = ScanHistory::query()
+        $scans = Scan::query()
             ->where('user_id', $user->id)
-            ->with(['crop', 'feedback', 'results.disease.careGuides.steps'])
             ->latest('created_at')
             ->latest('id')
             ->paginate(15);
@@ -37,56 +41,63 @@ class ScanController extends ApiController
     {
         /** @var User $user */
         $user = $request->user();
-        $crop = $request->validated('crop');
 
         try {
             $scan = $scanService->createScan(
                 user: $user,
                 image: $request->file('image'),
-                cropName: is_string($crop) ? $crop : null,
             );
-        } catch (PredictorUnavailableException $e) {
-            return $this->error($e->getMessage(), [], 503);
+        } catch (PredictorUnavailableException) {
+            return $this->error(self::SERVICE_UNAVAILABLE_KM, [], 503);
         }
 
-        $message = $scan->status === 'low_confidence'
-            ? 'រូបភាពមិនច្បាស់ ឬភាពជឿជាក់ទាប។ សូមថតរូបស្លឹកដំណាំឲ្យច្បាស់ឡើងវិញ ឬពិគ្រោះមន្ត្រីកសិកម្ម។'
-            : 'Diagnosis completed.';
+        $message = $scan->status === ScanDecision::STATUS_LOW_CONFIDENCE
+            ? ScanDecision::LOW_CONFIDENCE_MESSAGE_KM
+            : 'Scan completed.';
 
         return $this->success(new ScanResource($scan), $message, 201);
     }
 
-    public function show(ScanHistory $scan): JsonResponse
+    public function show(Scan $scan): JsonResponse
     {
         $this->authorize('view', $scan);
-
-        $scan->load(['crop', 'feedback', 'results.disease.careGuides.steps']);
 
         return $this->success(new ScanResource($scan));
     }
 
-    public function feedback(ScanFeedbackRequest $request, ScanHistory $scan, ScanService $scanService): JsonResponse
+    public function image(Scan $scan): StreamedResponse|JsonResponse
+    {
+        $this->authorize('view', $scan);
+
+        if (! Storage::disk('local')->exists($scan->image_path)) {
+            return $this->error('Not found.', [], 404);
+        }
+
+        return Storage::disk('local')->response($scan->image_path);
+    }
+
+    public function feedback(ScanFeedbackRequest $request, Scan $scan, ScanService $scanService): JsonResponse
     {
         $this->authorize('update', $scan);
 
-        /** @var User $user */
-        $user = $request->user();
+        $correctLabelKey = $request->validated('correct_label_key');
         $note = $request->validated('note');
 
-        $feedback = $scanService->recordFeedback(
+        $updated = $scanService->recordFeedback(
             scan: $scan,
-            user: $user,
-            isCorrect: (bool) $request->validated('is_correct'),
+            correct: (bool) $request->validated('correct'),
+            correctLabelKey: is_string($correctLabelKey) ? $correctLabelKey : null,
             note: is_string($note) ? $note : null,
         );
 
         return $this->success([
-            'is_correct' => $feedback->is_correct,
-            'note' => $feedback->comment,
+            'correct' => $updated->feedback_correct,
+            'correct_label_key' => $updated->feedback_label_key,
+            'note' => $updated->feedback_note,
         ], 'Feedback saved.');
     }
 
-    public function destroy(ScanHistory $scan, ScanService $scanService): JsonResponse
+    public function destroy(Scan $scan, ScanService $scanService): JsonResponse
     {
         $this->authorize('delete', $scan);
 

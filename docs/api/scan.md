@@ -1,8 +1,16 @@
-# Kasikor-AI Scan & History API
+# Kasikor-AI Scan, History & Disease Knowledge API
 
 Base URL: `http://127.0.0.1:8000`
-Authentication: Required on all endpoints (`Authorization: Bearer <token>`)
 Headers: `Accept: application/json`
+Auth: `Authorization: Bearer <token>` on all `/api/scans*` endpoints. `/api/diseases*` endpoints are public and return only `is_published = true` records.
+
+---
+
+## Scope & Limitations
+
+- **Supported crops (4):** Tomato (`Tomato`), Corn/Maize (`Corn_(maize)`), Potato (`Potato`), Bell Pepper (`Pepper,_bell`).
+- **Input requirement:** **Leaf photos only** (clear, close-up, well-lit leaf). Out-of-scope photos (soil, fruit, non-supported crops) are flagged as `low_confidence`.
+- **Unverified content protection:** `DiseaseResource` hides `name_km`, `description_km`, `symptoms_km`, and `care_guide_km` (returns `null`) until an agronomist verifies and publishes the record (`is_published = true`) via the Admin Dashboard.
 
 ---
 
@@ -10,132 +18,117 @@ Headers: `Accept: application/json`
 
 ```env
 AI_PREDICTOR=fake
-AI_PREDICTOR_URL=
+AI_PREDICTOR_URL=http://127.0.0.1:8001/predict
+AI_PREDICTOR_API_KEY=
+AI_PREDICTOR_TIMEOUT=15
 AI_CONFIDENCE_THRESHOLD=0.60
+AI_CROP_MIX_MAX_CONFIDENCE=0.85
+AI_MAX_UPLOAD_KB=5120
 ```
 
-- Set `AI_PREDICTOR=fake` for local demo/testing without a Python model server.
-- Set `AI_PREDICTOR=http` and `AI_PREDICTOR_URL=http://127.0.0.1:8001/predict` to connect to the Python inference service (`POST` multipart `image`, timeout `10s`, expected JSON `{ "top3": [{ "label_key": "...", "confidence": 0.91 }], "model_version": "..." }`).
+### Running the External Python AI Service Locally
+
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+Then set `AI_PREDICTOR=http`, `AI_PREDICTOR_URL=http://127.0.0.1:8001/predict`, and your `AI_PREDICTOR_API_KEY` in `.env`, and run `php84 artisan config:clear`.
 
 ---
 
-## 1. Upload & Diagnose Leaf (`POST /api/scans`)
+## Status Values & `low_confidence` Rules (`ScanDecision`)
 
-- **Rate Limit:** `20` requests/minute per user (`429` when exceeded)
-- **Body (`multipart/form-data`):**
-    - `image`: required image (`jpg`, `jpeg`, `png`, `webp`, max `5MB`)
-    - `crop`: optional string (e.g. `Rice`, `Mango`)
+- `status = "low_confidence"` when:
+  1. `top_confidence < AI_CONFIDENCE_THRESHOLD` (`0.60`), **OR**
+  2. Top-3 predictions contain **more than one distinct crop** (prefix before `___`) **AND** `top_confidence < AI_CROP_MIX_MAX_CONFIDENCE` (`0.85`).
+- When `low_confidence`: `diagnosis` is `null` and `message_km` is `"មិនអាចកំណត់ជំងឺបានច្បាស់ សូមថតស្លឹកម្តងទៀតឲ្យជិត និងមានពន្លឺល្អ ឬសួរមន្ត្រីកសិកម្ម។"`.
+- Otherwise `status = "ok"` and `diagnosis` contains the top prediction + `DiseaseResource`.
+
+---
+
+## 1. Upload & Scan Leaf (`POST /api/scans`)
+
+- **Auth:** `auth:sanctum` · **Throttle:** `20/min` per user
+- **Body (`multipart/form-data`):** `image` (required, `jpg/jpeg/png/webp`, max `AI_MAX_UPLOAD_KB` KB). Stored on the **private** disk (`storage/app/private/scans/{user_id}/{uuid}.{ext}`).
 
 **Success (`201 Created`):**
 
 ```json
 {
-    "success": true,
-    "message": "Diagnosis completed.",
-    "data": {
-        "id": 1,
-        "image_url": "http://127.0.0.1:8000/storage/scans/abc123.jpg",
-        "crop": "Rice",
-        "status": "completed",
-        "best_label": "rice_blast",
+  "success": true,
+  "message": "Scan completed.",
+  "data": {
+    "id": 1,
+    "status": "ok",
+    "message_km": null,
+    "image_url": "http://127.0.0.1:8000/api/scans/1/image",
+    "diagnosis": {
+      "label_key": "Tomato___Bacterial_spot",
+      "confidence": 0.91,
+      "disease": {
+        "id": 10,
+        "label_key": "Tomato___Bacterial_spot",
+        "crop_key": "Tomato",
+        "crop_name_en": "Tomato",
+        "name_en": "Bacterial spot",
+        "name_km": null,
+        "is_healthy": false,
+        "is_published": false,
+        "description_km": null,
+        "symptoms_km": null,
+        "care_guide_km": null
+      }
+    },
+    "predictions": [
+      {
+        "label_key": "Tomato___Bacterial_spot",
         "confidence": 0.91,
-        "model_version": "fake-v1.0.0",
-        "top3": [
-            {
-                "label_key": "rice_blast",
-                "confidence": 0.91,
-                "disease": {
-                    "name_km": "ជំងឺប្លាសលើស្រូវ",
-                    "latin_name": "Magnaporthe oryzae",
-                    "symptoms": "ស្នាមអុជរាងពេជ្រមានពណ៌ប្រផេះនៅកណ្តាល និងគែមពណ៌ត្នោតលើស្លឹកស្រូវ។",
-                    "prevention": "ជ្រើសរើសពូជធន់ និងប្រើជីមានតុល្យភាព (កុំដាក់អាសូតច្រើនពេក)។",
-                    "treatment": "ពិគ្រោះមន្ត្រីកសិកម្ម មុននឹងប្រើប្រាស់ថ្នាំការពារផ្សិតណាមួយ។",
-                    "care_guide": [
-                        {
-                            "step_number": 1,
-                            "title": "ពិនិត្យស្រែជាប្រចាំ",
-                            "instruction": "ពិនិត្យស្លឹកស្រូវរកស្នាមអុជរាងពេជ្រ ជាពិសេសនៅដំណាក់កាលលូតលាស់។"
-                        }
-                    ]
-                }
-            }
-        ],
-        "disclaimer": "លទ្ធផលនេះគឺជាការវិភាគបឋមដោយ AI សម្រាប់ជាជំនួយប៉ុណ្ណោះ។ សូមពិគ្រោះមន្ត្រីកសិកម្ម មុននឹងប្រើប្រាស់ថ្នាំកសិកម្មណាមួយ។",
-        "feedback": null,
-        "created_at": "2026-12-21T08:30:00+00:00"
-    }
+        "disease": { "...": "DiseaseResource|null" }
+      }
+    ],
+    "model_version": "mnv2-pv-20261223-v1",
+    "latency_ms": 30,
+    "feedback": null,
+    "created_at": "2026-12-23T08:00:00+00:00"
+  }
 }
 ```
 
-- **Low Confidence (`201 Created`):** When `confidence < AI_CONFIDENCE_THRESHOLD`, `status` is `"low_confidence"` and `message` asks the farmer in Khmer to retake a clearer photo or consult an agricultural officer.
-- **Inference Failure (`503 Service Unavailable`):** `{ "success": false, "message": "AI inference service timed out or is unreachable." }`
-
----
-
-## 2. List My Scan History (`GET /api/scans?page=1`)
-
-Returns paginated scans owned by the authenticated user (`15` per page, newest first).
+**AI Service Unavailable (`503 Service Unavailable`):**
 
 ```json
 {
-    "success": true,
-    "message": "OK",
-    "data": {
-        "items": ["...ScanResource..."],
-        "meta": {
-            "current_page": 1,
-            "last_page": 1,
-            "per_page": 15,
-            "total": 1
-        }
-    }
+  "success": false,
+  "message": "ប្រព័ន្ធវិភាគមិនទាន់ដំណើរការ សូមព្យាយាមម្តងទៀត"
 }
 ```
 
 ---
 
-## 3. View Single Scan (`GET /api/scans/{id}`)
+## 2. Scan History (`GET /api/scans?page=1`)
 
-Returns `200 OK` with `ScanResource`, or `403 Forbidden` if owned by another user.
+Returns the authenticated user's scans, paginated (`15/page`), newest first.
 
----
+## 3. Single Scan (`GET /api/scans/{id}`) & Private Image (`GET /api/scans/{id}/image`)
 
-## 4. Submit Scan Feedback (`POST /api/scans/{id}/feedback`)
+Owner only (`403` for other users, `404` if missing). `GET /api/scans/{id}/image` streams the private image file directly.
+
+## 4. Scan Feedback (`POST /api/scans/{id}/feedback`)
 
 **Request JSON:**
 
 ```json
 {
-    "is_correct": true,
-    "note": "Matches field observation"
+  "correct": false,
+  "correct_label_key": "Tomato___Early_blight",
+  "note": "Leaves show concentric rings"
 }
 ```
 
-**Success (`200 OK`):**
+## 5. Delete One (`DELETE /api/scans/{id}`) & Clear All (`DELETE /api/scans`)
 
-```json
-{
-    "success": true,
-    "message": "Feedback saved.",
-    "data": {
-        "is_correct": true,
-        "note": "Matches field observation"
-    }
-}
-```
+Owner only; deletes both database row(s) and stored private image file(s).
 
----
+## 6. Public Knowledge Base (`GET /api/diseases` & `GET /api/diseases/{label_key}`)
 
-## 5. Delete One Scan (`DELETE /api/scans/{id}`) & Clear All (`DELETE /api/scans`)
-
-Deletes the database record(s) and removes stored image files from `public` disk.
-
-**Success (`200 OK`):**
-
-```json
-{
-    "success": true,
-    "message": "Scan deleted.",
-    "data": null
-}
-```
+Public endpoints (no auth required) returning only published (`is_published = true`) diseases. Supports optional `?crop_key=Tomato` filter on `GET /api/diseases`.

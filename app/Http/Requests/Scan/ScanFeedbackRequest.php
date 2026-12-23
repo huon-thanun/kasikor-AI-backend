@@ -18,8 +18,9 @@ class ScanFeedbackRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'is_correct' => ['required', 'boolean'],
-            'note' => ['nullable', 'string', 'max:1000'],
+            'correct' => ['required', 'boolean'],
+            'correct_label_key' => ['nullable', 'string', 'exists:diseases,label_key'],
+            'note' => ['nullable', 'string', 'max:500'],
         ];
     }
 }
