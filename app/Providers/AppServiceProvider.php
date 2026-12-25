@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Services\Ai\DiseasePredictor;
 use App\Services\Ai\FakePredictor;
 use App\Services\Ai\HttpPredictor;
+use App\Services\Chat\ChatProvider;
+use App\Services\Chat\FakeChatProvider;
+use App\Services\Chat\GeminiChatProvider;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -34,6 +37,22 @@ class AppServiceProvider extends ServiceProvider
 
             return new FakePredictor;
         });
+
+        $this->app->bind(ChatProvider::class, function (): ChatProvider {
+            $provider = config('chat.provider', 'fake');
+
+            if ($provider === 'gemini') {
+                return new GeminiChatProvider(
+                    apiKey: is_string(config('chat.gemini.api_key')) ? config('chat.gemini.api_key') : null,
+                    model: is_string(config('chat.gemini.model')) ? config('chat.gemini.model') : null,
+                    baseUrl: is_string(config('chat.gemini.base_url')) ? config('chat.gemini.base_url') : null,
+                    timeoutSeconds: (int) config('chat.gemini.timeout', 30),
+                    maxOutputTokens: (int) config('chat.max_output_tokens', 800),
+                );
+            }
+
+            return new FakeChatProvider;
+        });
     }
 
     /**
@@ -45,6 +64,13 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('scans', function (Request $request): Limit {
             return Limit::perMinute(20)->by((string) ($request->user()?->getKey() ?? $request->ip()));
+        });
+
+        RateLimiter::for('chat', function (Request $request): Limit {
+            $perMinute = (int) config('chat.rate_per_minute', 10);
+
+            return Limit::perMinute($perMinute)
+                ->by((string) ($request->user()?->getKey() ?? $request->ip()));
         });
     }
 
