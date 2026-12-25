@@ -56,6 +56,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<Scan, $this>
+     */
+    public function scans(): HasMany
+    {
+        return $this->hasMany(Scan::class);
+    }
+
+    /**
      * @return HasMany<ScanHistory, $this>
      */
     public function scanHistories(): HasMany
