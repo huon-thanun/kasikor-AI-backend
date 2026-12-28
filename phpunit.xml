@@ -26,6 +26,8 @@
         <env name="CACHE_STORE" value="array" force="true"/>
         <env name="DB_CONNECTION" value="sqlite" force="true"/>
         <env name="DB_DATABASE" value=":memory:" force="true"/>
+        <env name="AI_PREDICTOR" value="fake" force="true"/>
+        <env name="CHAT_PROVIDER" value="fake" force="true"/>
         <env name="FIREBASE_FAKE" value="true" force="true"/>
         <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync" force="true"/>

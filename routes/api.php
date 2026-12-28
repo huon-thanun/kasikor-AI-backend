@@ -16,3 +16,4 @@ Route::get('/health', function () {
 
 require __DIR__.'/api/auth.php';
 require __DIR__.'/api/scan.php';
+require __DIR__.'/api/chat.php';
